@@ -1,0 +1,16 @@
+import {useEffect,useState} from 'react';
+import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts';
+import {ArrowUpRight,Clock,Footprints,Moon,Smile, type LucideIcon} from 'lucide-react';
+import {metrics,weekly} from '../data/mockData';
+import MetricCard from '../components/MetricCard';
+import ScoreRing from '../components/ScoreRing';
+
+const staticStats:Array<[LucideIcon,string,string,string]> = [
+  [Moon,'7h 42m','Sleep','#a855f7'],[Clock,'4h 18m','Deep work','#fb923c'],[Smile,'Calm','Current mood','#34d399']
+];
+export default function Dashboard(){
+ const [steps,setSteps]=useState(7842);
+ useEffect(()=>{const id=setInterval(()=>setSteps(v=>v+Math.floor(Math.random()*4)),2200);return()=>clearInterval(id)},[]);
+ const stats:Array<[LucideIcon,string,string,string]>=[[Footprints,steps.toLocaleString(),'Steps today','#38bdf8'],...staticStats];
+ return <div className="p-5 md:p-8"><div className="mb-6"><h1 className="text-2xl font-semibold">Good morning, Jordan</h1><p className="mt-1 text-sm text-white/45">Here’s how your whole self is doing today.</p></div><div className="grid gap-5 xl:grid-cols-[1.5fr_.8fr]"><section className="app-card"><div className="flex items-start justify-between"><div><div className="text-sm font-medium">Weekly performance</div><div className="mt-1 text-xs text-white/40">Overall score and focus trend</div></div><span className="flex items-center gap-1 text-xs text-emerald-400"><ArrowUpRight size={14}/> 8.4%</span></div><div className="mt-5 h-64"><ResponsiveContainer width="100%" height="100%"><AreaChart data={weekly}><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6366f1" stopOpacity=".5"/><stop offset="1" stopColor="#6366f1" stopOpacity="0"/></linearGradient></defs><CartesianGrid stroke="rgba(255,255,255,.05)" vertical={false}/><XAxis dataKey="day" stroke="#596173" tickLine={false}/><YAxis stroke="#596173" tickLine={false}/><Tooltip contentStyle={{background:'#111827',border:'1px solid rgba(255,255,255,.1)',borderRadius:12}}/><Area type="monotone" dataKey="score" stroke="#818cf8" strokeWidth={3} fill="url(#a)"/><Area type="monotone" dataKey="focus" stroke="#22d3ee" strokeWidth={2} fill="transparent"/></AreaChart></ResponsiveContainer></div></section><section className="app-card flex items-center justify-around"><div><div className="text-sm font-medium">Overall score</div><div className="mt-1 text-xs text-white/40">Excellent momentum</div><div className="mt-5 space-y-2 text-xs text-white/50"><div>↑ 6 this week</div><div>Top 18% of peers</div></div></div><ScoreRing score={84} size={145}/></section></div><div className="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(([Icon,value,label,color])=><div key={label} className="app-card flex items-center gap-4"><div className="grid h-11 w-11 place-items-center rounded-xl" style={{background:`${color}18`,color}}><Icon size={22}/></div><div><div className="text-xl font-semibold">{value}</div><div className="text-xs text-white/40">{label}</div></div></div>)}</div><div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{metrics.slice(0,3).map((m,i)=><MetricCard key={m.name} metric={m} index={i}/>)}</div></div>
+}
